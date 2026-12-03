@@ -1,5 +1,3 @@
-"""From uploaded bytes to statement lines, whatever the bank and the encoding."""
-
 from dataclasses import dataclass
 
 from fluxo.imports.models import FileFormat
@@ -24,7 +22,6 @@ def read_statement(content: bytes) -> ReadStatement:
 
 
 def _decode(content: bytes) -> str:
-    """UTF-8 first (with or without BOM); Brazilian OFX files are often Windows-1252."""
     if not content.strip():
         raise StatementFormatError("The file is empty.")
 

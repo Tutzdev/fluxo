@@ -1,5 +1,3 @@
-"""Importing a statement: read, skip what is already there, categorize what is new."""
-
 from collections.abc import Sequence
 from dataclasses import replace
 
@@ -36,11 +34,6 @@ class ImportService:
         content: bytes,
         invert_amounts: bool,
     ) -> StatementImport:
-        """Safe to run twice with the same file: the second run imports nothing.
-
-        invert_amounts is for credit card exports that list purchases as
-        positive numbers; everywhere in Fluxo money going out is negative.
-        """
         get_owned(self._session, Account, account_id, user_id)
         statement = self._read(content)
         lines = [_inverted(line) for line in statement.lines] if invert_amounts else statement.lines
@@ -88,7 +81,8 @@ class ImportService:
 
         if len(statement.lines) > MAX_LINES_PER_FILE:
             raise InvalidInputError(
-                "STATEMENT_TOO_LONG", f"Split the file: at most {MAX_LINES_PER_FILE} lines."
+                "STATEMENT_TOO_LONG",
+                f"Split the file: at most {MAX_LINES_PER_FILE} lines.",
             )
 
         return statement
@@ -100,11 +94,6 @@ class ImportService:
         import_id: int,
         lines: Sequence[StatementLine],
     ) -> list[int]:
-        """One INSERT ... ON CONFLICT DO NOTHING: the database, not a prior SELECT, decides what is new.
-
-        A SELECT-then-INSERT would let two uploads of the same file, at the
-        same moment, both see "not there yet" and both insert.
-        """
         rows = [
             {
                 "user_id": user_id,

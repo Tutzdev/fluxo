@@ -1,10 +1,3 @@
-"""OFX statements, the format every Brazilian bank exports.
-
-Most of them still send OFX 1.x, which is SGML: closing tags are optional
-('<TRNAMT>-45.90' with no '</TRNAMT>'). An XML parser chokes on that, so each
-<STMTTRN> block is read field by field instead.
-"""
-
 import re
 from datetime import date
 
@@ -12,7 +5,8 @@ from fluxo.imports.parsers.base import StatementFormatError, StatementLine
 from fluxo.money import parse_amount
 
 _TRANSACTION_BLOCK = re.compile(
-    r"<STMTTRN>(.*?)(?=</STMTTRN>|<STMTTRN>|</BANKTRANLIST>)", re.DOTALL | re.IGNORECASE
+    r"<STMTTRN>(.*?)(?=</STMTTRN>|<STMTTRN>|</BANKTRANLIST>)",
+    re.DOTALL | re.IGNORECASE,
 )
 _FIELD = r"<{name}>([^<\r\n]+)"
 _OFX_DATE = re.compile(r"^(\d{4})(\d{2})(\d{2})")
@@ -68,7 +62,6 @@ def _required_field(block: str, name: str) -> str:
 
 
 def _parse_date(raw: str) -> date:
-    """'20261112', '20261112120000' and '20261112120000[-3:BRT]' are all 2026-11-12."""
     match = _OFX_DATE.match(raw)
 
     if match is None:

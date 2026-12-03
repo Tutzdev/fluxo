@@ -13,8 +13,6 @@ class FileFormat(enum.StrEnum):
 
 
 class StatementImport(Base):
-    """One uploaded statement file and what came out of it."""
-
     __tablename__ = "imports"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)

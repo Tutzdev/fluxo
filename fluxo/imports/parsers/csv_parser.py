@@ -1,8 +1,3 @@
-"""CSV statements: Nubank (account and card), most Brazilian banks, and generic exports.
-
-Columns are found by name, in English or Portuguese, so the order does not matter.
-"""
-
 import csv
 import io
 import unicodedata
@@ -83,7 +78,6 @@ def _find_optional_column(header: list[str], names: set[str]) -> int | None:
 
 
 def _column_key(column: str) -> str:
-    """' Descrição' -> 'descricao'. NFKD + ASCII also drops the byte order mark Excel adds."""
     without_accents = unicodedata.normalize("NFKD", column).encode("ascii", "ignore").decode()
     return without_accents.strip().lower()
 

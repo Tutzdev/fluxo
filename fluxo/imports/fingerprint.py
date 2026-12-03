@@ -1,15 +1,3 @@
-"""Gives each statement line an identity that survives being imported again.
-
-People export overlapping periods all the time (October, then "last 90 days").
-The same bank line must land on the same fingerprint every time, so the
-unique (account_id, fingerprint) constraint can drop it as a duplicate.
-
-- The bank's own id (OFX FITID, Nubank 'Identificador') is used when present.
-- Otherwise: date + amount + normalized description + occurrence. The
-  occurrence counter keeps two real, identical coffees on the same day apart,
-  and numbers them the same way in every file that contains them.
-"""
-
 import hashlib
 import uuid
 from collections import Counter
@@ -40,7 +28,6 @@ def fingerprint_lines(lines: Sequence[StatementLine]) -> list[str]:
 
 
 def manual_fingerprint() -> str:
-    """A transaction typed by hand is always new, so it gets a fingerprint nothing can collide with."""
     return f"manual:{uuid.uuid4().hex}"
 
 
