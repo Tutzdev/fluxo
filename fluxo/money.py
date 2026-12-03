@@ -1,5 +1,3 @@
-"""Money is Decimal with two places, never float."""
-
 import re
 from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
 
@@ -13,11 +11,6 @@ def to_money(value: Decimal | int | str) -> Decimal:
 
 
 def parse_amount(raw: str) -> Decimal:
-    """Reads amounts written the Brazilian way or the international way.
-
-    '1.234,56', 'R$ -45,90', '-45.90' and '1,234.56' are all understood:
-    whichever separator comes last is the decimal one.
-    """
     text = _CURRENCY_NOISE.sub("", raw)
 
     if not text:

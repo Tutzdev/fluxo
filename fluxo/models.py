@@ -1,5 +1,3 @@
-"""Imports every model so the metadata is complete (Alembic and the app both rely on it)."""
-
 from fluxo.accounts.models import Account, AccountKind
 from fluxo.auth.models import AuthToken, User
 from fluxo.budgets.models import Budget

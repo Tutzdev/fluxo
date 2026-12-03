@@ -1,5 +1,3 @@
-"""A calendar month as a value, so no service ever does date arithmetic by hand."""
-
 import calendar
 import re
 from dataclasses import dataclass
@@ -20,7 +18,6 @@ class Month:
 
     @classmethod
     def parse(cls, text: str) -> Self:
-        """'2026-11' -> Month(2026, 11)."""
         match = _MONTH_FORMAT.match(text)
 
         if match is None:
@@ -56,7 +53,6 @@ class Month:
 
 
 def check_month(text: str | None) -> str | None:
-    """For request validators: raises ValueError on anything that is not YYYY-MM."""
     if text is not None:
         Month.parse(text)
 

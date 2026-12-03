@@ -1,5 +1,3 @@
-"""Application factory."""
-
 import logging
 
 from flask_openapi3 import OpenAPI

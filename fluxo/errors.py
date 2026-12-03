@@ -1,5 +1,3 @@
-"""Domain errors and their HTTP shape: Problem Details (RFC 9457) with a stable code."""
-
 import logging
 from typing import Any
 
@@ -13,8 +11,6 @@ PROBLEM_JSON = "application/problem+json"
 
 
 class DomainError(Exception):
-    """A rule of the domain said no. Carries the status and a code the client can switch on."""
-
     status = 400
 
     def __init__(self, code: str, detail: str) -> None:
@@ -43,7 +39,12 @@ class TooManyRequestsError(DomainError):
     status = 429
 
 
-def problem(status: int, code: str, detail: str, **extra: Any) -> Response:
+def problem(
+    status: int,
+    code: str,
+    detail: str,
+    **extra: Any,
+) -> Response:
     body = {"status": status, "code": code, "detail": detail, **extra}
 
     response = jsonify(body)
@@ -53,7 +54,6 @@ def problem(status: int, code: str, detail: str, **extra: Any) -> Response:
 
 
 def validation_problem(error: ValidationError) -> Response:
-    """Called by flask-openapi3 when a request does not match its schema."""
     fields = [
         {"field": ".".join(str(part) for part in item["loc"]), "message": item["msg"]}
         for item in error.errors(include_url=False)

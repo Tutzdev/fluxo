@@ -1,5 +1,3 @@
-"""SQLAlchemy setup: one engine per app, one session per request."""
-
 import enum
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -27,10 +25,6 @@ def created_at_column() -> Mapped[datetime]:
 
 
 def enum_column[E: enum.StrEnum](enum_class: type[E]) -> Enum:
-    """Stores a StrEnum by value in a VARCHAR guarded by a CHECK, not as a native Postgres enum.
-
-    Adding a value to a CHECK is a plain migration; altering a native enum is not.
-    """
     return Enum(
         enum_class,
         native_enum=False,
@@ -50,7 +44,6 @@ class Database:
 
     @contextmanager
     def session_scope(self) -> Iterator[Session]:
-        """A session outside a request (CLI commands, scripts)."""
         session = self.new_session()
 
         try:
@@ -70,7 +63,6 @@ class Database:
 
 
 def db_session() -> Session:
-    """The request's session. Services commit; anything left uncommitted is rolled back."""
     if "db_session" not in g:
         database: Database = current_app.extensions["database"]
         g.db_session = database.new_session()

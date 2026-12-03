@@ -1,5 +1,3 @@
-"""Time as a dependency, so every rule that depends on "today" can be tested."""
-
 from datetime import UTC, date, datetime
 from typing import Protocol
 from zoneinfo import ZoneInfo
@@ -12,8 +10,6 @@ class Clock(Protocol):
 
 
 class SystemClock:
-    """The real clock. "Today" is the user's calendar day, not UTC's."""
-
     def __init__(self, timezone: ZoneInfo) -> None:
         self._timezone = timezone
 
@@ -25,8 +21,6 @@ class SystemClock:
 
 
 class FixedClock:
-    """A clock that never moves. Used by tests and by the demo seed."""
-
     def __init__(self, instant: datetime, timezone: ZoneInfo) -> None:
         self._instant = instant
         self._timezone = timezone

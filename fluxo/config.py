@@ -1,5 +1,3 @@
-"""Application settings, read once from the environment."""
-
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass

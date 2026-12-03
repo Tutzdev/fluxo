@@ -1,5 +1,3 @@
-"""The long-lived objects of one app instance, built once in create_app()."""
-
 from dataclasses import dataclass
 
 from flask import current_app

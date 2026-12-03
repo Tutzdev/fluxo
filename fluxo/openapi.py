@@ -1,5 +1,3 @@
-"""OpenAPI metadata shared by every blueprint."""
-
 from typing import Any
 
 from flask_openapi3 import Info
