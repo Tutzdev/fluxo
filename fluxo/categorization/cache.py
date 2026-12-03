@@ -1,5 +1,3 @@
-"""Keeps each user's trained classifier until what it learned from changes."""
-
 import threading
 from collections import OrderedDict
 from collections.abc import Callable
@@ -17,13 +15,6 @@ class _Entry:
 
 
 class ClassifierCache:
-    """A small LRU of classifiers keyed by user, validated by the user's labels_version.
-
-    Training takes milliseconds for a personal statement history, so nothing is
-    persisted: no model files to migrate, and no pickles to trust. A process
-    that restarts just trains again on first use.
-    """
-
     def __init__(self, capacity: int = DEFAULT_CAPACITY) -> None:
         self._capacity = capacity
         self._entries: OrderedDict[int, _Entry] = OrderedDict()

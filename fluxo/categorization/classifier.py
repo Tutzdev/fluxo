@@ -1,5 +1,3 @@
-"""A small text classifier trained on one user's own categorized transactions."""
-
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Self
@@ -19,20 +17,11 @@ class Prediction:
 
 
 class CategoryClassifier:
-    """Character n-grams + logistic regression.
-
-    Character n-grams (not words) because bank descriptions are abbreviated and
-    inconsistent: 'PAG*JOSEDASILVA', 'IFD*BURGUER', 'DROGASIL 1234' still share
-    pieces with what the user already categorized. Logistic regression gives a
-    real probability, which is what decides "sure enough" versus "ask the user".
-    """
-
     def __init__(self, pipeline: Pipeline) -> None:
         self._pipeline = pipeline
 
     @classmethod
     def train(cls, descriptions: Sequence[str], category_ids: Sequence[int]) -> Self | None:
-        """Returns None while there is too little to learn from."""
         if len(descriptions) < MIN_EXAMPLES or len(set(category_ids)) < MIN_CATEGORIES:
             return None
 

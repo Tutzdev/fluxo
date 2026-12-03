@@ -1,13 +1,3 @@
-"""Decides a category for transactions nobody categorized by hand.
-
-Order of trust:
-  1. a rule the user wrote          -> category_source = rule
-  2. the model, if it is sure       -> category_source = model
-  3. otherwise leave it empty       -> shows up in "needs review"
-
-A manual category is never overwritten.
-"""
-
 from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal
@@ -22,7 +12,6 @@ from fluxo.categorization.classifier import CategoryClassifier
 from fluxo.categorization.rules import Rule, RuleMatcher
 from fluxo.transactions.models import CategorySource, Transaction
 
-# Below this the model is guessing; the user is asked instead.
 MIN_CONFIDENCE = 0.55
 
 
@@ -43,7 +32,6 @@ class CategorizationService:
         self._cache = cache
 
     def categorize(self, user_id: int, transactions: Sequence[Transaction]) -> CategorizationResult:
-        """Fills in the category of every transaction that was not categorized by hand."""
         pending = [item for item in transactions if item.category_source is not CategorySource.MANUAL]
 
         if not pending:
@@ -70,7 +58,6 @@ class CategorizationService:
         )
 
     def recategorize_all(self, user_id: int) -> CategorizationResult:
-        """Runs again over everything not categorized by hand, with what the user taught since."""
         statement = select(Transaction).where(
             Transaction.user_id == user_id,
             Transaction.category_source.is_distinct_from(CategorySource.MANUAL),
@@ -80,13 +67,11 @@ class CategorizationService:
         return self.categorize(user_id, transactions)
 
     def labels_changed(self, user_id: int) -> None:
-        """Invalidates the cached model. Call it whenever training data changes."""
         self._session.execute(
             update(User).where(User.id == user_id).values(labels_version=User.labels_version + 1)
         )
 
     def _apply_model(self, user_id: int, transactions: Sequence[Transaction]) -> int:
-        """Keeps the model's guess only when it is confident; clears the category otherwise."""
         if not transactions:
             return 0
 
@@ -122,11 +107,6 @@ class CategorizationService:
         return self._cache.get_or_train(user_id, labels_version, lambda: self._train(user_id))
 
     def _train(self, user_id: int) -> CategoryClassifier | None:
-        """Learns only from categories a person decided (by hand or by their rule).
-
-        Never from the model's own guesses: training on them would turn every
-        mistake into a stronger mistake.
-        """
         rows = self._session.execute(
             select(Transaction.normalized_description, Transaction.category_id).where(
                 Transaction.user_id == user_id,

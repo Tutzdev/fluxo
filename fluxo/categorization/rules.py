@@ -1,5 +1,3 @@
-"""Keyword rules: the user's explicit word on what a description means."""
-
 from collections.abc import Iterable
 from dataclasses import dataclass
 
@@ -11,12 +9,6 @@ class Rule:
 
 
 class RuleMatcher:
-    """Finds the rule whose pattern appears in a description as whole words.
-
-    Whole words, so 'MERCADO' does not catch 'MERCADOPAGO'. When several rules
-    match, the most specific one wins: 'AMAZON PRIME' beats 'AMAZON'.
-    """
-
     def __init__(self, rules: Iterable[Rule]) -> None:
         self._rules = sorted(rules, key=_specificity, reverse=True)
 
