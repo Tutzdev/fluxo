@@ -31,7 +31,9 @@ class UpdateCategoryRequest(BaseModel):
 
 class CreateRuleRequest(BaseModel):
     pattern: str = Field(
-        min_length=2, max_length=60, description="Text the description must contain, e.g. 'IFOOD'"
+        min_length=2,
+        max_length=60,
+        description="Text the description must contain, e.g. 'IFOOD'",
     )
 
 

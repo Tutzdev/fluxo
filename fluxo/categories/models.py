@@ -11,8 +11,6 @@ class CategoryKind(enum.StrEnum):
     EXPENSE = "expense"
     INCOME = "income"
 
-    # Money moving between the user's own accounts (paying the credit card
-    # bill, saving). Counting it as spending would count the same money twice.
     TRANSFER = "transfer"
 
 
@@ -30,8 +28,6 @@ class Category(Base):
 
 
 class CategoryRule(Base):
-    """'If the description contains PATTERN, it is CATEGORY.' The user's explicit word beats the model."""
-
     __tablename__ = "category_rules"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)

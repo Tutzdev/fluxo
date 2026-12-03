@@ -1,9 +1,3 @@
-"""The starter kit every new user gets: categories plus rules for common Brazilian merchants.
-
-The rules solve the cold start: the model has nothing to learn from on day one,
-but 'IFOOD' is a restaurant for almost everybody. Users can edit or delete any of it.
-"""
-
 from dataclasses import dataclass
 
 from sqlalchemy.orm import Session

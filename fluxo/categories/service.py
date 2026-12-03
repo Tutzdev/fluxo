@@ -46,7 +46,13 @@ class CategoryService:
 
         return CategoryView(category, list(rules))
 
-    def create(self, user_id: int, name: str, kind: CategoryKind, color: str) -> Category:
+    def create(
+        self,
+        user_id: int,
+        name: str,
+        kind: CategoryKind,
+        color: str,
+    ) -> Category:
         category = Category(user_id=user_id, name=name, kind=kind, color=color)
         self._session.add(category)
 
@@ -54,7 +60,13 @@ class CategoryService:
         self._session.commit()
         return category
 
-    def update(self, user_id: int, category_id: int, name: str | None, color: str | None) -> CategoryView:
+    def update(
+        self,
+        user_id: int,
+        category_id: int,
+        name: str | None,
+        color: str | None,
+    ) -> CategoryView:
         category = get_owned(self._session, Category, category_id, user_id)
 
         if name is not None:
@@ -68,7 +80,6 @@ class CategoryService:
         return self.get(user_id, category_id)
 
     def delete(self, user_id: int, category_id: int) -> None:
-        """Its transactions go back to "needs review"; its rules and budget go with it."""
         category = get_owned(self._session, Category, category_id, user_id)
 
         self._session.delete(category)
@@ -78,7 +89,6 @@ class CategoryService:
     def add_rule(
         self, user_id: int, category_id: int, pattern: str
     ) -> tuple[CategoryRule, CategorizationResult]:
-        """Saves the rule and applies it right away to everything not categorized by hand."""
         get_owned(self._session, Category, category_id, user_id)
         normalized = normalize_description(pattern)
 
@@ -101,7 +111,6 @@ class CategoryService:
         return rule, result
 
     def delete_rule(self, user_id: int, rule_id: int) -> None:
-        """Transactions it categorized keep their category until the next re-categorization."""
         rule = get_owned(self._session, CategoryRule, rule_id, user_id)
 
         self._session.delete(rule)
@@ -114,5 +123,6 @@ class CategoryService:
         except IntegrityError as error:
             self._session.rollback()
             raise ConflictError(
-                "CATEGORY_NAME_TAKEN", "You already have a category with this name."
+                "CATEGORY_NAME_TAKEN",
+                "You already have a category with this name.",
             ) from error
