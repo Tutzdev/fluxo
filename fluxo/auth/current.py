@@ -1,5 +1,3 @@
-"""Who is calling: resolves the bearer token once per request."""
-
 from flask import g, request
 
 from fluxo.auth.service import AuthService
@@ -25,7 +23,6 @@ def bearer_token() -> str:
 
 
 def require_user() -> None:
-    """before_request hook for every blueprint that needs a signed-in user."""
     g.user = auth_service().authenticate(bearer_token())
 
 

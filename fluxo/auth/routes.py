@@ -10,7 +10,13 @@ from fluxo.openapi import BEARER_SECURITY
 tag = Tag(name="Auth", description="Create an account and get a bearer token")
 
 public = APIBlueprint("auth", __name__, url_prefix="/api/auth", abp_tags=[tag])
-private = APIBlueprint("me", __name__, url_prefix="/api/auth", abp_tags=[tag], abp_security=BEARER_SECURITY)
+private = APIBlueprint(
+    "me",
+    __name__,
+    url_prefix="/api/auth",
+    abp_tags=[tag],
+    abp_security=BEARER_SECURITY,
+)
 private.before_request(require_user)
 
 
@@ -39,7 +45,9 @@ def me() -> dict[str, object]:
 
 def _session_json(issued: IssuedToken) -> dict[str, object]:
     response = SessionResponse(
-        token=issued.token, expires_at=issued.expires_at, user=_user_response(issued.user)
+        token=issued.token,
+        expires_at=issued.expires_at,
+        user=_user_response(issued.user),
     )
     return response.model_dump(mode="json")
 

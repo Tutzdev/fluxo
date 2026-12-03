@@ -1,5 +1,3 @@
-"""Sign up, sign in, sign out, and turning a bearer token back into a user."""
-
 import hashlib
 import secrets
 from dataclasses import dataclass
@@ -16,7 +14,6 @@ from fluxo.categories.defaults import create_starter_kit
 from fluxo.clock import Clock
 from fluxo.errors import ConflictError, TooManyRequestsError, UnauthorizedError
 
-# Checked when the e-mail does not exist, so a wrong e-mail takes as long as a wrong password.
 _DUMMY_PASSWORD_HASH = generate_password_hash("never-a-real-password")
 
 
@@ -28,7 +25,13 @@ class IssuedToken:
 
 
 class AuthService:
-    def __init__(self, session: Session, clock: Clock, token_ttl: timedelta, throttle: LoginThrottle) -> None:
+    def __init__(
+        self,
+        session: Session,
+        clock: Clock,
+        token_ttl: timedelta,
+        throttle: LoginThrottle,
+    ) -> None:
         self._session = session
         self._clock = clock
         self._token_ttl = token_ttl
@@ -57,7 +60,8 @@ class AuthService:
 
         if self._throttle.is_locked(throttle_key, now):
             raise TooManyRequestsError(
-                "TOO_MANY_ATTEMPTS", "Too many failed attempts. Try again in a few minutes."
+                "TOO_MANY_ATTEMPTS",
+                "Too many failed attempts. Try again in a few minutes.",
             )
 
         user = self._find_by_email(email)

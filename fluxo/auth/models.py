@@ -14,8 +14,6 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(80))
     password_hash: Mapped[str] = mapped_column(String(255))
 
-    # Bumped whenever the user teaches a category (a correction or a rule),
-    # so a cached classifier knows it is out of date.
     labels_version: Mapped[int] = mapped_column(default=0, server_default="0")
 
     created_at: Mapped[datetime] = created_at_column()
@@ -24,8 +22,6 @@ class User(Base):
 
 
 class AuthToken(Base):
-    """An opaque bearer token. Only its SHA-256 is stored, so a database leak leaks no sessions."""
-
     __tablename__ = "auth_tokens"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
