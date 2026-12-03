@@ -1,10 +1,3 @@
-"""Six months of believable statements for the demo account.
-
-Deterministic for a given seed, so the demo and its tests always look the same.
-Some merchants match a starter rule (IFOOD, UBER), some do not (GUANABARA,
-BOTECO DO ZE): those are the ones the demo "teaches" so the model can take over.
-"""
-
 import random
 from dataclasses import dataclass
 from datetime import date
@@ -59,7 +52,6 @@ CARD_HABITS = (
     Habit("CINEMARK BOTAFOGO", times_per_month=1, min_amount=40, max_amount=90),
 )
 
-# One each, in the last months: nothing matches them, so they wait in "needs review".
 ONE_OFFS = ("PAG*JOAOPAULOSOUZA", "LOJA DO CHICO LTDA", "MP*VENDEDORXYZ")
 
 CARD_BILL_PAYMENT_DAY = 12
@@ -124,17 +116,28 @@ def _habit_lines(month: Month, rng: random.Random) -> list[StatementLine]:
     return lines
 
 
-def _one_off(month: Month, today: date, description: str, rng: random.Random) -> StatementLine:
-    """On a day that already happened, so this month's one-off is not cut off as a future line."""
+def _one_off(
+    month: Month,
+    today: date,
+    description: str,
+    rng: random.Random,
+) -> StatementLine:
     last_possible_day = today.day if month == Month.of(today) else 28
     day = rng.randint(1, min(last_possible_day, 28))
 
     return _line(month, day, description, _amount(rng, 20, 150))
 
 
-def _line(month: Month, day: int, description: str, amount: Decimal) -> StatementLine:
+def _line(
+    month: Month,
+    day: int,
+    description: str,
+    amount: Decimal,
+) -> StatementLine:
     return StatementLine(
-        occurred_on=date(month.year, month.month, day), description=description, amount=amount
+        occurred_on=date(month.year, month.month, day),
+        description=description,
+        amount=amount,
     )
 
 

@@ -1,5 +1,3 @@
-"""A fresh, private demo account per visitor, built through the same services a real user goes through."""
-
 import secrets
 from datetime import timedelta
 from decimal import Decimal
@@ -24,7 +22,6 @@ DEMO_EMAIL_DOMAIN = "demo.fluxo.app"
 DEMO_LIFETIME = timedelta(hours=24)
 DEMO_MONTHS = 6
 
-# What the demo "user" teaches by hand: one correction each, the model does the rest.
 TAUGHT = {
     "PREZUNIC TIJUCA": "Groceries",
     "BOTECO DO ZE": "Restaurants",
@@ -42,7 +39,11 @@ BUDGETS = {
 
 class DemoService:
     def __init__(
-        self, session: Session, clock: Clock, auth: AuthService, categorization: CategorizationService
+        self,
+        session: Session,
+        clock: Clock,
+        auth: AuthService,
+        categorization: CategorizationService,
     ) -> None:
         self._session = session
         self._clock = clock
@@ -71,9 +72,19 @@ class DemoService:
         imports = ImportService(self._session, self._categorization)
 
         imports.import_statement(
-            user_id, checking.account.id, "nubank-checking.csv", to_csv(statements.checking), False
+            user_id,
+            checking.account.id,
+            "nubank-checking.csv",
+            to_csv(statements.checking),
+            False,
         )
-        imports.import_statement(user_id, card.account.id, "nubank-card.csv", to_csv(statements.card), False)
+        imports.import_statement(
+            user_id,
+            card.account.id,
+            "nubank-card.csv",
+            to_csv(statements.card),
+            False,
+        )
 
     def _teach(self, user_id: int) -> None:
         categories = self._categories_by_name(user_id)
@@ -104,7 +115,6 @@ class DemoService:
         return dict(rows.all())
 
     def _delete_expired_demos(self) -> None:
-        """Demo accounts live for a day; everything they own goes with them (ON DELETE CASCADE)."""
         self._session.execute(
             delete(User).where(
                 User.email.like(f"%@{DEMO_EMAIL_DOMAIN}"),

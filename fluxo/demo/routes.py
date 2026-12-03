@@ -1,5 +1,3 @@
-"""Only registered when DEMO_ENABLED=true."""
-
 from flask_openapi3 import APIBlueprint, Tag
 
 from fluxo.auth.current import auth_service
