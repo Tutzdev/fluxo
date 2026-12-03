@@ -35,7 +35,8 @@ def list_accounts() -> dict[str, object]:
     total = sum((view.balance for view in views), start=Decimal("0"))
 
     response = AccountListResponse(
-        items=[_to_response(view) for view in views], total_balance=to_money(total)
+        items=[_to_response(view) for view in views],
+        total_balance=to_money(total),
     )
     return response.model_dump(mode="json")
 

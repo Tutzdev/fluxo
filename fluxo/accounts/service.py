@@ -30,7 +30,13 @@ class AccountService:
         get_owned(self._session, Account, account_id, user_id)
         return self._views(user_id, account_id)[0]
 
-    def create(self, user_id: int, name: str, kind: AccountKind, opening_balance: Decimal) -> AccountView:
+    def create(
+        self,
+        user_id: int,
+        name: str,
+        kind: AccountKind,
+        opening_balance: Decimal,
+    ) -> AccountView:
         account = Account(user_id=user_id, name=name, kind=kind, opening_balance=to_money(opening_balance))
         self._session.add(account)
 
@@ -47,14 +53,12 @@ class AccountService:
         return self.get(user_id, account_id)
 
     def delete(self, user_id: int, account_id: int) -> None:
-        """Deleting an account deletes its transactions and imports too (the client confirms first)."""
         account = get_owned(self._session, Account, account_id, user_id)
 
         self._session.delete(account)
         self._session.commit()
 
     def _views(self, user_id: int, account_id: int | None = None) -> list[AccountView]:
-        """Accounts with their balance (opening balance plus every transaction), in one query."""
         movements = func.coalesce(func.sum(Transaction.amount), 0)
         statement = (
             select(Account, movements, func.count(Transaction.id))
@@ -69,7 +73,9 @@ class AccountService:
 
         return [
             AccountView(
-                account=account, balance=to_money(account.opening_balance + total), transaction_count=count
+                account=account,
+                balance=to_money(account.opening_balance + total),
+                transaction_count=count,
             )
             for account, total, count in self._session.execute(statement).all()
         ]
@@ -80,5 +86,6 @@ class AccountService:
         except IntegrityError as error:
             self._session.rollback()
             raise ConflictError(
-                "ACCOUNT_NAME_TAKEN", "You already have an account with this name."
+                "ACCOUNT_NAME_TAKEN",
+                "You already have an account with this name.",
             ) from error
