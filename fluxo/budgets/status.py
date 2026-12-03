@@ -1,5 +1,3 @@
-"""How a budget is doing, as a pure function of limit and spending."""
-
 import enum
 from decimal import Decimal
 

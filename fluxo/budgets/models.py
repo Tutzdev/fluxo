@@ -8,8 +8,6 @@ from fluxo.database import Base, created_at_column
 
 
 class Budget(Base):
-    """A monthly spending limit for one expense category. The same limit applies every month."""
-
     __tablename__ = "budgets"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)

@@ -36,7 +36,6 @@ class BudgetService:
         self._session = session
 
     def progress(self, user_id: int, month: Month) -> list[BudgetProgress]:
-        """Each budget next to what was spent in its category that month, in one query."""
         spent = func.coalesce(-func.sum(Transaction.amount), 0)
         in_month_spending = and_(
             Transaction.category_id == Budget.category_id,
@@ -64,12 +63,12 @@ class BudgetService:
         ]
 
     def set_limit(self, user_id: int, category_id: int, monthly_limit: Decimal) -> None:
-        """Creates or replaces the budget (an upsert, so two clicks never make two budgets)."""
         category = get_owned(self._session, Category, category_id, user_id)
 
         if category.kind is not CategoryKind.EXPENSE:
             raise InvalidInputError(
-                "NOT_AN_EXPENSE_CATEGORY", "Budgets only make sense for expense categories."
+                "NOT_AN_EXPENSE_CATEGORY",
+                "Budgets only make sense for expense categories.",
             )
 
         statement = (
