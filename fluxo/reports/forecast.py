@@ -1,10 +1,3 @@
-"""Where the balance will be at the end of the month, if the month keeps its usual pace.
-
-end balance = balance today
-            + recurring incomes and bills still to come this month
-            + usual day-to-day spending x days left
-"""
-
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from datetime import date
@@ -36,7 +29,6 @@ def build_forecast(
     already_seen_this_month: Collection[tuple[str, bool]],
     daily_spending: Decimal,
 ) -> Forecast:
-    """daily_spending is negative (money going out per day), recurring bills excluded."""
     days_left = (Month.of(today).last_day - today).days
     upcoming = [series for series in recurring if series.key not in already_seen_this_month]
 

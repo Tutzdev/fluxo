@@ -1,5 +1,3 @@
-"""Spots the bills and incomes that come back every month: rent, salary, Netflix."""
-
 import statistics
 from collections import defaultdict
 from collections.abc import Sequence
@@ -15,7 +13,6 @@ AMOUNT_TOLERANCE = Decimal("0.20")
 
 
 def series_key(normalized_description: str, amount: Decimal) -> tuple[str, bool]:
-    """Same text and same direction: a refund from Netflix is not the Netflix bill."""
     return normalized_description, amount > 0
 
 
@@ -43,12 +40,6 @@ class RecurringSeries:
 
 
 def find_recurring(history: Sequence[PastTransaction]) -> list[RecurringSeries]:
-    """A series is recurring when it shows up in at least MIN_MONTHS different months,
-    at most once a month, always for about the same amount (within AMOUNT_TOLERANCE).
-
-    'Once a month' keeps out the places you simply go often: ten Uber rides a
-    month are spending habits, not a bill with a due date.
-    """
     groups: dict[tuple[str, bool], list[PastTransaction]] = defaultdict(list)
 
     for item in history:

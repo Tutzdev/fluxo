@@ -1,9 +1,3 @@
-"""Read-only views over the month: summary, trend and forecast.
-
-Transfers between the user's own accounts are left out of every number here:
-paying the card bill from checking is not spending, the purchases on the card were.
-"""
-
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
@@ -96,7 +90,6 @@ class ReportService:
         )
 
     def trend(self, user_id: int, last_month: Month, months: int) -> list[MonthTotals]:
-        """Income and expenses per month, oldest first; months without movement show as zero."""
         first_month = last_month.shift(-(months - 1))
         month_start = func.date_trunc("month", Transaction.occurred_on)
 
@@ -125,7 +118,9 @@ class ReportService:
     def forecast(self, user_id: int, today: date) -> Forecast:
         this_month = Month.of(today)
         history = self._history(
-            user_id, this_month.shift(-HISTORY_MONTHS).first_day, this_month.shift(-1).last_day
+            user_id,
+            this_month.shift(-HISTORY_MONTHS).first_day,
+            this_month.shift(-1).last_day,
         )
         recurring = find_recurring(history)
 
@@ -133,7 +128,8 @@ class ReportService:
         already_seen = {series_key(item.normalized_description, item.amount) for item in this_month_so_far}
 
         balance_now = sum(
-            (view.balance for view in AccountService(self._session).all(user_id)), start=Decimal(0)
+            (view.balance for view in AccountService(self._session).all(user_id)),
+            start=Decimal(0),
         )
 
         return build_forecast(
@@ -145,7 +141,6 @@ class ReportService:
         )
 
     def _daily_spending(self, user_id: int, today: date, recurring_keys: set[tuple[str, bool]]) -> Decimal:
-        """Average day-to-day spending over the last 90 days (or since the first transaction)."""
         window_start = today - timedelta(days=DAY_TO_DAY_WINDOW_DAYS)
         history = self._history(user_id, window_start, today - timedelta(days=1))
 
