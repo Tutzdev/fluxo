@@ -48,7 +48,13 @@ class TransactionService:
         self._session = session
         self._categorization = categorization
 
-    def search(self, user_id: int, filters: TransactionFilter, page: int, page_size: int) -> TransactionPage:
+    def search(
+        self,
+        user_id: int,
+        filters: TransactionFilter,
+        page: int,
+        page_size: int,
+    ) -> TransactionPage:
         conditions = _conditions(user_id, filters)
 
         totals = self._session.execute(
@@ -71,7 +77,6 @@ class TransactionService:
         return TransactionPage(items=items, total=total, income=to_money(income), expenses=to_money(expenses))
 
     def create(self, user_id: int, new: NewTransaction) -> Transaction:
-        """A transaction typed by hand. Without a category, rules and the model try first."""
         get_owned(self._session, Account, new.account_id, user_id)
 
         transaction = Transaction(
@@ -94,7 +99,6 @@ class TransactionService:
         return transaction
 
     def change_category(self, user_id: int, transaction_id: int, category_id: int | None) -> Transaction:
-        """The user's correction: it wins over rules and the model, and teaches the model."""
         transaction = get_owned(self._session, Transaction, transaction_id, user_id)
 
         if category_id is None:
@@ -146,13 +150,11 @@ def _conditions(user_id: int, filters: TransactionFilter) -> list[ColumnElement[
         conditions.append(Transaction.category_id.is_not(None))
 
     if filters.search:
-        # Searching the normalized text makes "padaria" find "PADARIA SÃO JOÃO".
         text = normalize_description(filters.search)
 
         if text:
             conditions.append(Transaction.normalized_description.contains(text, autoescape=True))
         else:
-            # Nothing with letters to normalize ("100%"): search the description as typed.
             conditions.append(Transaction.description.icontains(filters.search, autoescape=True))
 
     return conditions

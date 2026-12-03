@@ -9,8 +9,6 @@ from fluxo.database import Base, created_at_column, enum_column
 
 
 class CategorySource(enum.StrEnum):
-    """Who decided the category. Only MANUAL and RULE are trusted enough to train the model."""
-
     MANUAL = "manual"
     RULE = "rule"
     MODEL = "model"
@@ -28,16 +26,15 @@ class Transaction(Base):
     description: Mapped[str] = mapped_column(String(200))
     normalized_description: Mapped[str] = mapped_column(String(200))
 
-    # Signed: negative is money leaving the account, positive is money coming in.
     amount: Mapped[Decimal] = mapped_column(Numeric(14, 2))
 
     category_id: Mapped[int | None] = mapped_column(
-        ForeignKey("categories.id", ondelete="SET NULL"), index=True
+        ForeignKey("categories.id", ondelete="SET NULL"),
+        index=True,
     )
     category_source: Mapped[CategorySource | None] = mapped_column(enum_column(CategorySource))
     category_confidence: Mapped[Decimal | None] = mapped_column(Numeric(4, 3))
 
-    # Identifies the same bank line across imports. See imports/fingerprint.py.
     fingerprint: Mapped[str] = mapped_column(String(80))
 
     created_at: Mapped[datetime] = created_at_column()
