@@ -3,15 +3,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import { RequireSession } from '@/components/app-shell'
-import { AccountsPage } from '@/features/accounts/accounts-page'
 import { SessionProvider } from '@/features/auth/session'
 import { WelcomePage } from '@/features/auth/welcome-page'
-import { BudgetsPage } from '@/features/budgets/budgets-page'
-import { CategoriesPage } from '@/features/categories/categories-page'
-import { ImportPage } from '@/features/imports/import-page'
-import { OverviewPage } from '@/features/overview/overview-page'
-import { ReviewPage } from '@/features/review/review-page'
-import { TransactionsPage } from '@/features/transactions/transactions-page'
 import { ApiError } from '@/lib/api'
 import './index.css'
 
@@ -28,14 +21,36 @@ const router = createBrowserRouter([
   { path: '/welcome', element: <WelcomePage /> },
   {
     element: <RequireSession />,
+    HydrateFallback: () => null,
     children: [
-      { path: '/', element: <OverviewPage /> },
-      { path: '/review', element: <ReviewPage /> },
-      { path: '/transactions', element: <TransactionsPage /> },
-      { path: '/import', element: <ImportPage /> },
-      { path: '/budgets', element: <BudgetsPage /> },
-      { path: '/categories', element: <CategoriesPage /> },
-      { path: '/accounts', element: <AccountsPage /> },
+      {
+        path: '/',
+        lazy: async () => ({ Component: (await import('@/features/overview/overview-page')).OverviewPage }),
+      },
+      {
+        path: '/review',
+        lazy: async () => ({ Component: (await import('@/features/review/review-page')).ReviewPage }),
+      },
+      {
+        path: '/transactions',
+        lazy: async () => ({ Component: (await import('@/features/transactions/transactions-page')).TransactionsPage }),
+      },
+      {
+        path: '/import',
+        lazy: async () => ({ Component: (await import('@/features/imports/import-page')).ImportPage }),
+      },
+      {
+        path: '/budgets',
+        lazy: async () => ({ Component: (await import('@/features/budgets/budgets-page')).BudgetsPage }),
+      },
+      {
+        path: '/categories',
+        lazy: async () => ({ Component: (await import('@/features/categories/categories-page')).CategoriesPage }),
+      },
+      {
+        path: '/accounts',
+        lazy: async () => ({ Component: (await import('@/features/accounts/accounts-page')).AccountsPage }),
+      },
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },
