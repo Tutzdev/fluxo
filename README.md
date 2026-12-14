@@ -181,7 +181,7 @@ Some of what they prove:
 - `test_someone_elses_account_does_not_exist_for_you`
 - `test_the_migrations_create_exactly_what_the_models_describe`
 
-CI runs `ruff check`, `ruff format --check`, `mypy --strict`, the whole suite on PostgreSQL 17, and the front end's type-check and build.
+CI runs `ruff check`, `ruff format --check`, `mypy --strict`, the whole suite on PostgreSQL 17, the front end's type-check and build, and a `docker compose up` that has to answer through the web server.
 
 ## Running locally
 
