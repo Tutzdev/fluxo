@@ -60,3 +60,21 @@ jobs:
 
       - name: Type-check and build
         run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build and start the whole stack
+        run: docker compose up --build --detach
+
+      - name: The API answers behind the web server and seeds a demo account
+        run: |
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8080/api/health
+          curl --fail --silent --show-error --output /dev/null --request POST http://localhost:8080/api/demo/session
+          curl --fail --silent --show-error --output /dev/null http://localhost:8080/review
+
+      - name: Container logs
+        if: failure()
+        run: docker compose logs
